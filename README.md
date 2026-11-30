@@ -18,6 +18,10 @@ python -m http.server 8000
 
 https://tessyto.github.io/CapiCafe/
 
+## Capturas
+
+![Editor de menús](overwiew.png)
+
 ## Funcionalidades
 
 - **Editor por secciones**: nombre, color (🎨), colapso, reordenación por arrastre (`☰`) o flechas, duplicado (⧉) y borrado con **Deshacer**.
