@@ -166,6 +166,9 @@
         canvas.className = 'menu-canvas template-' + datos.template;
         aplicarTema(datos.tema, datos);
         renderContacto(datos.negocio || {});
+        const nombreLocal = ((datos.negocio || {}).nombre || '').trim();
+        document.getElementById('public-brand').textContent = nombreLocal;
+        document.title = (datos.titulo || nombreLocal || 'Menú') + (nombreLocal && datos.titulo ? ' — ' + nombreLocal : '');
         const fecha = datos.actualizadoEn ? new Date(datos.actualizadoEn).toLocaleDateString() : '';
         const inEn = (localStorage.getItem('capicafe_idioma') || 'es') === 'en';
         document.getElementById('public-updated').textContent = fecha ? (inEn ? 'Updated: ' : 'Actualizado: ') + fecha : '';
@@ -224,8 +227,6 @@
     const en = (localStorage.getItem('capicafe_idioma') || 'es') === 'en';
     if (en) {
         document.getElementById('public-print').textContent = '🖨 Print';
-        document.getElementById('public-edit').textContent = '✎ Edit my menu';
-        document.getElementById('public-brand').textContent = 'CapiCafe ☕';
     }
 
     function esperarCloud() {
