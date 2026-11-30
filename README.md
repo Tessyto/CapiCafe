@@ -31,7 +31,7 @@ https://tessyto.github.io/CapiCafe/
 - **Panel de diseño**: 6 tipografías, color de fondo y acento con paletas rápidas, logo del local (tamaño/posición) y marca de agua con opacidad. El estilo del menú **no afecta** a la interfaz del editor.
 - **PDF**: fondo completo en todas las páginas, numeración, evita cortar productos y contraste automático con fondos oscuros.
 - **Enlace compartible**: comprime el menú en el hash (`#m=...`) con `lz-string`; no necesita servidor. Botón "🔗 Enlace / QR".
-- **Menú digital + QR**: `menu.html` muestra una carta pública, responsive e imprimible. El editor genera su URL y un QR descargable.
+- **Menú digital + QR**: `menu.html` muestra una carta pública, responsivo e imprimible. El editor genera su URL y un QR descargable.
 - **Biblioteca de menús**: guarda varios menús con nombre en IndexedDB, cárgalos o elimínalos desde ⚙.
 - **Persistencia automática** en IndexedDB (incluye imágenes) con espejo en `localStorage`.
 - **Menú publicado con QR estable**: `menu.html` lee `menu-data.json` del repo. Pulsa **📤Publicar (JSON)**, descarga el archivo y reemplázalo en el repo: tu QR seguirá vigente y mostrará la carta actualizada. El service worker pide ese JSON siempre a la red.
