@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Banner.png" alt="CapiCafe, creador de menús o cartas para tu negocio" width="100%">
+</p>
+
 # CapiCafe ☕
 
 Creador de menús personalizados. Edita secciones y productos con vista previa en vivo, compártelos por enlace o QR y expórtalos a PDF con tres plantillas profesionales. Pensado para funcionar **100 % estático** en GitHub Pages, sin backend ni build.
