@@ -34,8 +34,7 @@ https://tessyto.github.io/CapiCafe/
 - **Menú digital + QR**: `menu.html` muestra una carta pública, responsive e imprimible. El editor genera su URL y un QR descargable.
 - **Biblioteca de menús**: guarda varios menús con nombre en IndexedDB, cárgalos o elimínalos desde ⚙.
 - **Persistencia automática** en IndexedDB (incluye imágenes) con espejo en `localStorage`.
-- **Menú publicado con QR estable**: `menu.html` lee `menu-data.json` del repo. Pulsa **📤
-- **Publicar (JSON)**, descarga el archivo y reemplázalo en el repo: tu QR seguirá vigente y mostrará la carta actualizada. El service worker pide ese JSON siempre a la red.
+- **Menú publicado con QR estable**: `menu.html` lee `menu-data.json` del repo. Pulsa **📤Publicar (JSON)**, descarga el archivo y reemplázalo en el repo: tu QR seguirá vigente y mostrará la carta actualizada. El service worker pide ese JSON siempre a la red.
 - **Validación**: **✓ Revisar menú** (o el propio botón PDF) detecta precios no numéricos, tiempos inválidos, secciones sin nombre/vacías y menús vacíos, marcando los campos en rojo. Se puede exportar igualmente.
 - **Datos del local**: nombre, dirección, teléfono, WhatsApp, Instagram, horario y web, con pie de contacto y QR en el PDF y en el menú digital.
 - **Estilos guardados y ES/EN**: guarda presets de tipografía/colores/logo/marca de agua y cambia el idioma de la interfaz y del tutorial.
