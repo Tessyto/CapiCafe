@@ -4,6 +4,16 @@
     // Lee los datos comprimidos del hash (#m=...)
     // ============================================================
 
+    // Idioma: preferencia guardada; si no hay, el del navegador (español o inglés).
+    const en = (function () {
+        let guardado = '';
+        try { guardado = localStorage.getItem('capicafe_idioma') || ''; } catch (e) { /* sin almacenamiento */ }
+        if (guardado === 'es' || guardado === 'en') return guardado === 'en';
+        const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+        return !/^es/i.test(nav);
+    })();
+    document.documentElement.lang = en ? 'en' : 'es';
+
     const FUENTES = {
         elegante:   { heading: "'Playfair Display', Georgia, serif", body: "'Poppins', Arial, sans-serif" },
         clasica:    { heading: "Georgia, 'Times New Roman', serif", body: "Arial, Helvetica, sans-serif" },
@@ -23,12 +33,12 @@
     ];
 
     const ETIQUETAS = [
-        { id: 'vegetariano', label: '🌱 Vegetariano' },
-        { id: 'vegano', label: '🌿 Vegano' },
-        { id: 'picante', label: '🌶️ Picante' },
-        { id: 'mas-vendido', label: '⭐ Más vendido' },
-        { id: 'nuevo', label: '✨ Nuevo' },
-        { id: 'sin-gluten', label: '🌾 Sin gluten' },
+        { id: 'vegetariano', label: '🌱 Vegetariano', labelEn: '🌱 Vegetarian' },
+        { id: 'vegano', label: '🌿 Vegano', labelEn: '🌿 Vegan' },
+        { id: 'picante', label: '🌶️ Picante', labelEn: '🌶️ Spicy' },
+        { id: 'mas-vendido', label: '⭐ Más vendido', labelEn: '⭐ Best seller' },
+        { id: 'nuevo', label: '✨ Nuevo', labelEn: '✨ New' },
+        { id: 'sin-gluten', label: '🌾 Sin gluten', labelEn: '🌾 Gluten-free' },
     ];
 
     const canvas = document.getElementById('menu-canvas');
@@ -38,6 +48,9 @@
     const logoWrap = document.getElementById('menu-logo');
     const logoImg = document.getElementById('menu-logo-img');
     const marcaEl = document.getElementById('menu-watermark');
+
+    const cargando = lista.querySelector('.empty-state');
+    if (cargando && en) cargando.textContent = 'Loading menu…';
 
     function escapeHtml(valor) {
         return String(valor ?? '').replace(/[&<>"']/g, c => ({
@@ -170,13 +183,13 @@
         document.getElementById('public-brand').textContent = nombreLocal;
         document.title = (datos.titulo || nombreLocal || 'Menú') + (nombreLocal && datos.titulo ? ' — ' + nombreLocal : '');
         const fecha = datos.actualizadoEn ? new Date(datos.actualizadoEn).toLocaleDateString() : '';
-        const inEn = (localStorage.getItem('capicafe_idioma') || 'es') === 'en';
+        const inEn = en;
         document.getElementById('public-updated').textContent = fecha ? (inEn ? 'Updated: ' : 'Actualizado: ') + fecha : '';
         lista.innerHTML = '';
 
         const validas = datos.secciones.filter(s => s.nombre || s.items.some(i => i.nombre));
         if (!validas.length) {
-            lista.innerHTML = '<div class="empty-state">Este menú todavía no tiene productos.</div>';
+            lista.innerHTML = '<div class="empty-state">' + (en ? 'This menu has no items yet.' : 'Este menú todavía no tiene productos.') + '</div>';
             return;
         }
 
@@ -201,7 +214,7 @@
                 const meta = [];
                 if (item.tiempo) meta.push(`⏱ ${escapeHtml(item.tiempo)} min`);
                 if (item.ingredientes) meta.push(`🌿 ${escapeHtml(item.ingredientes)}`);
-                if (item.alergenos) meta.push(`⚠ Alérgenos: ${escapeHtml(item.alergenos)}`);
+                if (item.alergenos) meta.push(`⚠ ${en ? 'Allergens' : 'Alérgenos'}: ${escapeHtml(item.alergenos)}`);
 
                 html += `<div class="menu-item">
                     <div class="menu-item-content">
@@ -210,7 +223,7 @@
                             ${precio ? `<span class="menu-item-price" style="color:${color.accent}">${precio}</span>` : ''}
                         </div>
                         ${item.descripcion ? `<p class="menu-item-desc">${escapeHtml(item.descripcion)}</p>` : ''}
-                        ${badges.length ? `<div class="item-badges">${badges.map(e => `<span class="item-badge">${e.label}</span>`).join('')}</div>` : ''}
+                        ${badges.length ? `<div class="item-badges">${badges.map(e => `<span class="item-badge">${en ? e.labelEn : e.label}</span>`).join('')}</div>` : ''}
                         ${meta.length ? `<div class="menu-item-meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
                     </div>
                     ${img ? `<img src="${img}" class="menu-item-img" onerror="this.style.display='none'" alt="">` : ''}
@@ -224,7 +237,6 @@
 
     document.getElementById('public-print').addEventListener('click', () => window.print());
 
-    const en = (localStorage.getItem('capicafe_idioma') || 'es') === 'en';
     if (en) {
         document.getElementById('public-print').textContent = '🖨 Print';
     }
