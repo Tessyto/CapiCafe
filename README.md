@@ -10,6 +10,9 @@ Abre `index.html` en un navegador moderno, o sírvelo por HTTP:
 python -m http.server 8000
 # abre http://localhost:8000
 ```
+##Demo
+
+https://tessyto.github.io/CapiCafe/
 
 ## Funcionalidades
 
