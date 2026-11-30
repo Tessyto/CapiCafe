@@ -1,5 +1,5 @@
 // CapiCafe service worker — cache de la aplicación para uso offline.
-const CACHE = 'capicafe-v2';
+const CACHE = 'capicafe-v3';
 
 const ASSETS = [
     './',
@@ -11,6 +11,8 @@ const ASSETS = [
     './tutorial.js',
     './lz-string.min.js',
     './qrcode.min.js',
+    './firebase-config.js',
+    './cloud.js',
     './html2pdf.bundle.min.js',
     './favicon.svg',
     './manifest.webmanifest',

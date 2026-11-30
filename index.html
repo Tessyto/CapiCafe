@@ -300,7 +300,8 @@
             <p>Este enlace abre una vista pública de la carta. Funciona en GitHub Pages sin servidor.</p>
             <label class="share-label">Tipo de enlace
                 <select id="share-tipo">
-                    <option value="estable">Estable — se actualiza al publicar</option>
+                    <option value="cloud">Permanente — se actualiza al editar (recomendado)</option>
+                    <option value="estable">Estable — requiere subir menu-data.json</option>
                     <option value="snapshot">Copia del menú actual</option>
                 </select>
             </label>
@@ -317,6 +318,8 @@
         </div>
     </div>
 
+    <script src="firebase-config.js"></script>
+    <script type="module" src="cloud.js"></script>
     <script src="tutorial.js"></script>
     <script src="script.js"></script>
     <script>

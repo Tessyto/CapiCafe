@@ -228,7 +228,41 @@
         document.getElementById('public-brand').textContent = 'CapiCafe ☕';
     }
 
-    if (location.hash.indexOf('#m=') === 0) {
+    function esperarCloud() {
+        return new Promise((resolve, reject) => {
+            if (window.CapiCloud) return resolve(window.CapiCloud);
+            if (window.CapiCloudError) return reject(window.CapiCloudError);
+            const t = setTimeout(() => reject(new Error('timeout')), 8000);
+            window.addEventListener('capicloud', () => { clearTimeout(t); resolve(window.CapiCloud); }, { once: true });
+            window.addEventListener('capicloud-error', () => { clearTimeout(t); reject(window.CapiCloudError); }, { once: true });
+        });
+    }
+
+    async function cargarNube(id) {
+        const cacheKey = 'capicafe_nube_' + id;
+        try {
+            const cloud = await esperarCloud();
+            const datos = await cloud.leer(id);
+            if (!datos) {
+                lista.innerHTML = '<div class="empty-state">' + (en ? 'This menu does not exist or was removed.' : 'Este menú no existe o fue eliminado.') + '</div>';
+                return;
+            }
+            try { localStorage.setItem(cacheKey, JSON.stringify(datos)); } catch (e) { /* sin espacio */ }
+            renderizar(datos);
+        } catch (e) {
+            // Sin conexión: muestra la última versión vista en este dispositivo.
+            try {
+                const guardado = localStorage.getItem(cacheKey);
+                if (guardado) { renderizar(JSON.parse(guardado)); return; }
+            } catch (e2) { /* ignorar */ }
+            lista.innerHTML = '<div class="empty-state">' + (en ? 'Could not load the menu. Check your connection.' : 'No se pudo cargar el menú. Revisa tu conexión.') + '</div>';
+        }
+    }
+
+    const idNube = location.hash.match(/^#id=([A-Za-z0-9_-]{6,40})$/);
+    if (idNube) {
+        cargarNube(idNube[1]);
+    } else if (location.hash.indexOf('#m=') === 0) {
         try {
             renderizar(decodificar(location.hash.slice(3)));
         } catch (e) {

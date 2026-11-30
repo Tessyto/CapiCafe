@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /menus/{menuId} {
+      // Cualquiera puede leer un menú si conoce su id (para que funcione el QR),
+      // pero nadie puede listar todos los menús.
+      allow get: if true;
+      allow list: if false;
+
+      // Crear: sólo con sesión, el dueño es quien crea, y con el formato esperado.
+      allow create: if request.auth != null
+        && menuId.size() <= 40
+        && request.resource.data.keys().hasOnly(['owner', 'payload', 'updatedAt'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+
+      // Editar / borrar: sólo el dueño.
+      allow update: if request.auth != null
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['owner', 'payload', 'updatedAt'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+    }
+  }
+}

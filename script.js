@@ -267,6 +267,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             'Compartir tu menú': 'Share your menu',
             'Tipo de enlace': 'Link type',
             'Estable — se actualiza al publicar': 'Stable — updates when published',
+            'Permanente — se actualiza al editar (recomendado)': 'Permanent — updates as you edit (recommended)',
+            'Estable — requiere subir menu-data.json': 'Stable — requires uploading menu-data.json',
             'Copia del menú actual': 'Snapshot of current menu',
             'Copiar': 'Copy',
             'Abrir menú digital': 'Open digital menu',
@@ -315,6 +317,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     let sectionColorIndex = 0;
     let isLoading = true;
     let saveTimer = null;
+    let cloudIdActual = '';   // id del menú en la nube (QR permanente)
+    let nubeTimer = null;
+    let nubeToken = 0;
     let toastTimer = null;
     let dbPromise = null;
 
@@ -694,6 +699,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return {
             version: 1,
             guardadoEn: new Date().toISOString(),
+            cloudId: cloudIdActual,
             titulo: document.getElementById('input-menu-title').value,
             subtitulo: document.getElementById('input-menu-subtitle').value,
             template: getTemplate(),
@@ -956,6 +962,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function generarUrlMenu(datos, tipo = 'snapshot') {
         const base = location.href.split('#')[0].replace(/index\.html$/i, '');
         if (tipo === 'estable') return base + 'menu.html';
+        if (tipo === 'cloud' && cloudIdActual) return base + 'menu.html#id=' + cloudIdActual;
         const codigo = LZString.compressToEncodedURIComponent(JSON.stringify(datosCompartibles(datos)));
         return base + 'menu.html#m=' + codigo;
     }
@@ -982,13 +989,106 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     }
 
-    function actualizarContenidoCompartir() {
-        const tipo = document.getElementById('share-tipo').value;
-        const datos = construirDatos();
-        const url = generarUrlMenu(datos, tipo);
-        document.getElementById('share-url').value = url;
+    // ---------- Nube (Firebase) ----------
+    function esperarCloud() {
+        return new Promise((resolve, reject) => {
+            if (window.CapiCloud) return resolve(window.CapiCloud);
+            if (window.CapiCloudError) return reject(window.CapiCloudError);
+            const t = setTimeout(() => reject(new Error('timeout')), 8000);
+            window.addEventListener('capicloud', () => { clearTimeout(t); resolve(window.CapiCloud); }, { once: true });
+            window.addEventListener('capicloud-error', () => { clearTimeout(t); reject(window.CapiCloudError); }, { once: true });
+        });
+    }
 
+    const LIMITE_NUBE = 900000;
+
+    // Sube el menú actual. Devuelve { id, sinImagenes }.
+    async function sincronizarNube() {
+        const cloud = await esperarCloud();
+        const datos = construirDatos();
+        delete datos.cloudId;
+        delete datos.guardadoEn;
+        datos.actualizadoEn = new Date().toISOString();
+
+        let payload = LZString.compressToBase64(JSON.stringify(datos));
+        let sinImagenes = false;
+        if (payload.length > LIMITE_NUBE) {
+            datos.secciones = datos.secciones.map(sec => ({
+                ...sec, items: sec.items.map(i => ({ ...i, imagen_b64: '' }))
+            }));
+            if (datos.tema && /^data:/i.test(datos.tema.logo || '')) datos.tema.logo = '';
+            payload = LZString.compressToBase64(JSON.stringify(datos));
+            sinImagenes = true;
+            if (payload.length > LIMITE_NUBE) throw new Error('demasiado-grande');
+        }
+
+        let id;
+        try {
+            id = await cloud.publicar(payload, cloudIdActual);
+        } catch (e) {
+            // Si el menú era de otra sesión (otro navegador/dispositivo), se crea uno nuevo.
+            if (cloudIdActual && e && e.code === 'permission-denied') {
+                id = await cloud.publicar(payload, '');
+            } else {
+                throw e;
+            }
+        }
+        if (id !== cloudIdActual) {
+            cloudIdActual = id;
+            programarGuardado();
+        }
+        return { id, sinImagenes };
+    }
+
+    // Tras editar un menú ya publicado, actualiza la nube sin que el usuario haga nada.
+    function programarSyncNube() {
+        if (!cloudIdActual || isLoading) return;
+        clearTimeout(nubeTimer);
+        nubeTimer = setTimeout(async () => {
+            if (!navigator.onLine) return;
+            try {
+                await sincronizarNube();
+                setSaveStatus('✓ Guardado y QR actualizado', 'ok');
+            } catch (e) {
+                setSaveStatus('⚠ Guardado aquí; no se pudo actualizar el QR en línea', 'warn');
+            }
+        }, 4000);
+    }
+
+    function mensajeErrorNube(e) {
+        if (e && e.message === 'demasiado-grande') return 'El menú es demasiado grande para publicarlo. Usa imágenes por URL en lugar de subirlas.';
+        if (e && e.code === 'permission-denied') return 'Firebase rechazó la publicación (revisa las reglas de Firestore y que el acceso Anónimo esté activo).';
+        if (!navigator.onLine) return 'Sin conexión: conéctate a internet para generar el QR permanente.';
+        return 'No se pudo conectar con Firebase. Revisa tu conexión e inténtalo de nuevo.';
+    }
+
+    async function actualizarContenidoCompartir() {
+        const tipo = document.getElementById('share-tipo').value;
+        const token = ++nubeToken;
+        const urlInput = document.getElementById('share-url');
         const qr = document.getElementById('share-qr');
+        const nota = document.getElementById('share-note');
+        const datos = construirDatos();
+        const notas = [];
+
+        if (tipo === 'cloud') {
+            urlInput.value = '';
+            qr.innerHTML = '';
+            nota.textContent = 'Publicando tu menú…';
+            try {
+                clearTimeout(nubeTimer);
+                const r = await sincronizarNube();
+                if (token !== nubeToken) return;
+                if (r.sinImagenes) notas.push('Las imágenes subidas desde archivo no caben; usa imágenes por URL.');
+                notas.push('Este QR es permanente: se actualiza solo cuando editas tu menú (con internet).');
+            } catch (e) {
+                if (token === nubeToken) nota.textContent = mensajeErrorNube(e);
+                return;
+            }
+        }
+
+        const url = generarUrlMenu(datos, tipo);
+        urlInput.value = url;
         qr.innerHTML = '';
         try {
             new QRCode(qr, {
@@ -998,16 +1098,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         } catch (e) { /* QR opcional */ }
 
-        const compacto = datosCompartibles(datos);
-        const notas = [];
         if (tipo === 'estable') {
-            notas.push('Este QR siempre apunta a menu.html. Publica el JSON para actualizar lo que muestra.');
-        } else {
+            notas.push('Este QR siempre apunta a menu.html. Publica el JSON y súbelo al repo para actualizar lo que muestra.');
+        } else if (tipo === 'snapshot') {
+            const compacto = datosCompartibles(datos);
             if (compacto.logoOmitido) notas.push('El logo subido no se incluye en el enlace (usa una URL de imagen).');
-            if (url.length > 7000) notas.push('El enlace es muy largo: puede fallar en algunos navegadores. Usa Exportar JSON.');
-            if (!notas.length) notas.push('Las imágenes por URL sí se incluyen; las subidas no.');
+            if (url.length > 7000) notas.push('El enlace es muy largo: puede fallar en algunos navegadores. Usa el tipo Permanente.');
+            if (!notas.length) notas.push('Copia fija: si editas el menú, este QR no cambia. Para un QR que se actualice solo, usa Permanente.');
         }
-        document.getElementById('share-note').textContent = notas.join(' ');
+        nota.textContent = notas.join(' ');
     }
 
     function abrirModalCompartir() {
@@ -1061,6 +1160,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }));
             } catch (e2) { /* sin espacio */ }
         }
+        programarSyncNube();
         return true;
     }
 
@@ -1072,6 +1172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function aplicarDatos(datos) {
+        cloudIdActual = /^[A-Za-z0-9_-]{6,40}$/.test(datos.cloudId || '') ? datos.cloudId : '';
         document.getElementById('input-menu-title').value = datos.titulo ?? 'Nuestro Menú';
         document.getElementById('input-menu-subtitle').value = datos.subtitulo ?? '';
 
@@ -1769,6 +1870,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('btn-nuevo-menu').addEventListener('click', () => {
         if (!confirm('¿Crear un menú nuevo? Se borrarán todas las secciones actuales.')) return;
+        cloudIdActual = '';
+        clearTimeout(nubeTimer);
         isLoading = true;
         itemsContainer.innerHTML = '';
         document.getElementById('input-menu-title').value = 'Nuestro Menú';
