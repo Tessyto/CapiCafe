@@ -20,7 +20,7 @@ https://tessyto.github.io/CapiCafe/
 
 ## Capturas
 
-![Editor de menús](overwiew.png)
+![Editor de menús](overview.png)
 
 ## Funcionalidades
 
