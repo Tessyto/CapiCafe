@@ -309,6 +309,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (dict[orig]) el.title = lang === 'es' ? orig : dict[orig];
         });
         window.capicafeIdioma = lang;
+        document.documentElement.lang = lang;
         try { localStorage.setItem(IDIOMA_KEY, lang); } catch (e) { /* sin almacenamiento */ }
     }
 
@@ -2007,7 +2008,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     try {
-        const lang = localStorage.getItem(IDIOMA_KEY) || 'es';
+        const guardado = localStorage.getItem(IDIOMA_KEY);
+        // Sin preferencia guardada: español si el navegador está en español; si no, inglés.
+        const navLang = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+        const lang = (guardado === 'es' || guardado === 'en') ? guardado : (/^es/i.test(navLang) ? 'es' : 'en');
         document.getElementById('input-idioma').value = lang;
         aplicarIdioma(lang);
     } catch (e) { /* sin almacenamiento */ }
