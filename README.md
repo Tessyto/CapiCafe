@@ -4,7 +4,7 @@
 
 # CapiCafe ☕
 
-Creador de menús personalizados. Edita secciones y productos con vista previa en vivo, compártelos por enlace o QR y expórtalos a PDF con tres plantillas profesionales. Pensado para funcionar **100 % estático** en GitHub Pages, sin backend ni build.
+Creador de menús personalizados. Edita secciones y productos con vista previa en vivo, compártelos por enlace o QR y expórtalos a PDF con tres plantillas profesionales. Pensado para funcionar en GitHub Pages, con firebase como backend.
 
 ## Cómo usarlo
 
