@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Reemplaza USUARIO y REPO por tus valores
-Sitemap: https://USUARIO.github.io/REPO/sitemap.xml
+Sitemap: https://Tessyto.github.io/CapiCafe/sitemap.xml
