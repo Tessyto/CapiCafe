@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Menú digital creado con CapiCafe.">
+    <meta name="theme-color" content="#b07d54">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Menú digital — CapiCafe">
+    <meta property="og:description" content="Consulta nuestra carta digital.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Menú digital — CapiCafe</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Dancing+Script:wght@400;700&family=Lora:wght@400;500;700&family=Montserrat:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="public-menu">
+    <div class="public-wrap">
+        <div class="public-toolbar">
+            <span class="public-brand" id="public-brand">CapiCafe ☕</span>
+            <div class="public-toolbar-actions">
+                <span id="public-updated" class="public-updated"></span>
+                <button type="button" id="public-print" class="btn-tool">🖨 Imprimir</button>
+                <a href="index.html" class="btn-tool" id="public-edit">✎ Editar mi menú</a>
+            </div>
+        </div>
+        <div class="menu-canvas template-clasico" id="menu-canvas">
+            <div class="menu-header">
+                <div class="menu-logo logo-centro" id="menu-logo"><img id="menu-logo-img" src="" alt="Logo del local"></div>
+                <h2 class="menu-title" id="preview-title">Nuestro Menú</h2>
+                <p class="menu-subtitle" id="preview-subtitle"></p>
+                <div class="menu-divider"></div>
+            </div>
+            <div id="menu-preview-list" class="menu-list">
+                <div class="empty-state">Cargando menú…</div>
+            </div>
+            <div id="public-contact" class="public-contact"></div>
+            <div class="menu-watermark" id="menu-watermark" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <script src="lz-string.min.js"></script>
+    <script src="qrcode.min.js"></script>
+    <script src="menu.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register(new URL('sw.js', location.href)).catch(function () {});
+        }
+    </script>
+</body>
+</html>

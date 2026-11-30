@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Reemplaza USUARIO y REPO por tus valores
+Sitemap: https://USUARIO.github.io/REPO/sitemap.xml

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "actualizadoEn": "2026-01-01T00:00:00.000Z",
+  "titulo": "Nuestro Menú",
+  "subtitulo": "",
+  "template": "clasico",
+  "moneda": { "codigo": "USD", "simbolo": "$", "posicion": "antes" },
+  "tema": {
+    "fuente": "elegante",
+    "fondo": "#ffffff",
+    "acento": "#b07d54",
+    "logo": "",
+    "logoSize": 80,
+    "logoPos": "centro",
+    "watermark": "",
+    "watermarkOpacity": 0.12
+  },
+  "negocio": {
+    "nombre": "",
+    "direccion": "",
+    "telefono": "",
+    "whatsapp": "",
+    "instagram": "",
+    "horario": "",
+    "web": "",
+    "qr": true
+  },
+  "secciones": []
+}
