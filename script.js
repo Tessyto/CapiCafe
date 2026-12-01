@@ -1389,9 +1389,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         const tema = getTema();
-        const negocio = getNegocio();
-        const qrContacto = negocio.qr ? generarQrDataUrl(urlContacto(negocio), 64) : '';
-        const pie = footerContactoHtml(negocio, qrContacto, true, esColorOscuro(tema.fondo) ? '#d8c9ba' : '#6b5a4e');
         return `<table width="794" cellpadding="0" cellspacing="0" style="background:transparent;font-family:Arial,sans-serif;color:#2c1e16;width:794px;">
             <tr><td style="padding:55px 65px 70px;">
                 <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:32px;">
@@ -1405,7 +1402,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <tr><td style="text-align:center;"><table cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td width="60" style="border-top:2px solid ${tema.acento};font-size:1px;">&nbsp;</td></tr></table></td></tr>
                 </table>
                 ${body}
-                ${pie}
             </td></tr>
         </table>`;
     }
@@ -1447,9 +1443,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         const tema = getTema();
-        const negocio = getNegocio();
-        const qrContacto = negocio.qr ? generarQrDataUrl(urlContacto(negocio), 64) : '';
-        const pie = footerContactoHtml(negocio, qrContacto, true, esColorOscuro(tema.fondo) ? '#d8c9ba' : '#6b5a4e');
         const alineacionLogo = tema.logoPos === 'izquierda' ? 'left' : tema.logoPos === 'derecha' ? 'right' : 'center';
         return `<table width="794" cellpadding="0" cellspacing="0" style="background:transparent;font-family:Arial,sans-serif;color:white;width:794px;">
             <tr><td style="padding:40px 60px 70px;">
@@ -1462,7 +1455,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <tr><td style="padding-top:12px;text-align:${alineacionLogo};"><table cellpadding="0" cellspacing="0" style="margin:${alineacionLogo === 'center' ? '0 auto' : '0'};"><tr><td width="80" style="border-top:3px solid ${tema.acento};font-size:1px;">&nbsp;</td></tr></table></td></tr>
                 </table>
                 ${body}
-                ${pie}
             </td></tr>
         </table>`;
     }
@@ -1507,9 +1499,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         const tema = getTema();
-        const negocio = getNegocio();
-        const qrContacto = negocio.qr ? generarQrDataUrl(urlContacto(negocio), 64) : '';
-        const pie = footerContactoHtml(negocio, qrContacto, true, esColorOscuro(tema.fondo) ? '#d8c9ba' : '#6b5a4e');
         const alineacionLogo = tema.logoPos === 'izquierda' ? 'left' : tema.logoPos === 'derecha' ? 'right' : 'center';
         return `<table width="794" cellpadding="0" cellspacing="0" style="background:transparent;font-family:Arial,sans-serif;color:#111;width:794px;">
             <tr><td style="padding:70px 80px 70px;">
@@ -1521,7 +1510,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </td></tr>
                 </table>
                 ${body}
-                ${pie}
             </td></tr>
         </table>`;
     }
@@ -1679,12 +1667,52 @@ document.addEventListener('DOMContentLoaded', async () => {
                         pdf.restoreGraphicsState();
                     } catch (err) { /* marca de agua opcional */ }
                 }
+                // Pie de contacto fijo en TODAS las páginas del PDF
+                const negocio = getNegocio();
+                const lineas = [];
+                if (negocio.nombre) lineas.push(negocio.nombre);
+                const detalles = [];
+                if (negocio.direccion) detalles.push(negocio.direccion);
+                if (negocio.telefono) detalles.push('Tel ' + negocio.telefono);
+                if (negocio.whatsapp) detalles.push('WA ' + negocio.whatsapp);
+                if (negocio.horario) detalles.push(negocio.horario);
+                if (negocio.instagram) detalles.push('@' + negocio.instagram.replace(/^@/, ''));
+                if (negocio.web) detalles.push(negocio.web.replace(/^https?:\/\//, ''));
+                if (detalles.length) lineas.push(detalles.join('  ·  '));
+
+                const qrPie = negocio.qr ? generarQrDataUrl(urlContacto(negocio), 64) : '';
+                const oscuroPie = esColorOscuro(tema.fondo);
+                const colorPie = oscuroPie ? [216, 201, 186] : [107, 90, 78];
+
+                if (lineas.length || qrPie) {
+                    for (let i = 1; i <= total; i++) {
+                        pdf.setPage(i);
+                        pdf.setDrawColor(...(oscuroPie ? [120, 120, 120] : [210, 202, 192]));
+                        pdf.setLineWidth(0.2);
+                        pdf.line(15, alto - 22, ancho - 15, alto - 22);
+
+                        pdf.setFont('helvetica', 'normal');
+                        pdf.setFontSize(7.5);
+                        pdf.setTextColor(colorPie[0], colorPie[1], colorPie[2]);
+                        let y = alto - 17;
+                        lineas.forEach(linea => {
+                            pdf.text(String(linea).substring(0, 150), 15, y);
+                            y += 4;
+                        });
+
+                        if (qrPie) {
+                            try { pdf.addImage(qrPie, 'PNG', ancho - 27, alto - 20, 12, 12); }
+                            catch (e) { /* QR opcional */ }
+                        }
+                    }
+                }
+
                 pdf.setFont('helvetica');
                 pdf.setFontSize(8);
                 pdf.setTextColor(rgb[0], rgb[1], rgb[2]);
                 for (let i = 1; i <= total; i++) {
                     pdf.setPage(i);
-                    pdf.text(`CapiCafe — Página ${i} de ${total}`, ancho / 2, alto - 7, { align: 'center' });
+                    pdf.text(`CapiCafe — Página ${i} de ${total}`, ancho / 2, alto - 5, { align: 'center' });
                 }
             }).save().then(() => {
                 limpiar();

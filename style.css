@@ -1525,6 +1525,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         overflow: visible;
         height: auto;
         padding: 12mm;
+        padding-bottom: 30mm; /* espacio para el pie fijo */
     }
     .app-container { display: block; height: auto; overflow: visible; }
     .preview-main, .public-wrap {
@@ -1566,6 +1567,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     }
     .menu-divider, .preview-section-line { background: #111 !important; }
     .menu-watermark { display: none !important; }
+
+    /* El pie de contacto se fija abajo y se repite en CADA página impresa */
+    .public-contact {
+        position: fixed !important;
+        left: 12mm;
+        right: 12mm;
+        bottom: 8mm;
+        margin: 0 !important;
+        z-index: 10;
+        background: #fff;
+        border-top: 1px solid #999 !important;
+        padding-top: 6px !important;
+    }
+    .public-contact-table { width: 100%; }
+    .public-contact-table td { font-size: 8pt !important; color: #111 !important; line-height: 1.4 !important; }
+    .public-contact-qr img { width: 16mm !important; height: 16mm !important; }
 
     /* En el papel el logo siempre va centrado, aunque en pantalla esté a un lado */
     .menu-logo, .menu-logo.logo-izquierda, .menu-logo.logo-derecha {
