@@ -1,4 +1,3 @@
-// Configuración pública de Firebase (no es secreta; la seguridad la dan las reglas de Firestore).
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyD-6Db86GKT4uPdfZPlSBTevseulkv7cu8",
   authDomain: "capicafe-1e7ff.firebaseapp.com",
