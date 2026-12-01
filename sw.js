@@ -1,5 +1,5 @@
 // CapiCafe service worker — cache de la aplicación para uso offline.
-const CACHE = 'capicafe-v4';
+const CACHE = 'capicafe-v5';
 
 const ASSETS = [
     './',
@@ -18,7 +18,9 @@ const ASSETS = [
     './manifest.webmanifest',
     './menu-data.json',
     './icon-192.png',
-    './icon-512.png'
+    './icon-512.png',
+    './Banner.png',
+    './overview.png'
 ];
 
 self.addEventListener('install', event => {
@@ -44,7 +46,7 @@ self.addEventListener('fetch', event => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
 
-    // Los datos publicados siempre se piden a la red para que el QR estable se actualice.
+    // menu-data.json siempre a la red para que el QR estable se actualice.
     if (url.pathname.endsWith('/menu-data.json')) {
         event.respondWith(
             fetch(req, { cache: 'no-store' })
@@ -53,7 +55,7 @@ self.addEventListener('fetch', event => {
                     caches.open(CACHE).then(c => c.put(req, copia));
                     return res;
                 })
-                .catch(() => caches.match(req))
+                .catch(() => caches.match(req).then(res => res || Response.error()))
         );
         return;
     }
@@ -71,7 +73,7 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // Network-first: intenta la versión nueva y usa la caché sólo sin conexión.
+    // Network-first para el resto de los assets (CSS, JS, imágenes).
     event.respondWith(
         fetch(req).then(res => {
             if (res && res.status === 200) {
@@ -79,6 +81,6 @@ self.addEventListener('fetch', event => {
                 caches.open(CACHE).then(c => c.put(req, copia));
             }
             return res;
-        }).catch(() => caches.match(req))
+        }).catch(() => caches.match(req).then(res => res || Response.error()))
     );
 });

@@ -9,6 +9,7 @@
     <meta property="og:title" content="Menú digital — CapiCafe">
     <meta property="og:description" content="Consulta nuestra carta digital.">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>Menú digital — CapiCafe</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -48,9 +49,18 @@
     <script type="module" src="cloud.js"></script>
     <script src="menu.js"></script>
     <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register(new URL('sw.js', location.href)).catch(function () {});
-        }
+        (function () {
+            var VERS = 'capicafe-v5';
+            if (window.caches) {
+                caches.keys().then(function (keys) {
+                    return Promise.all(keys.filter(function (k) { return k.indexOf('capicafe-') === 0 && k !== VERS; })
+                        .map(function (k) { return caches.delete(k); }));
+                }).catch(function () {});
+            }
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register(new URL('sw.js?v=5', location.href)).catch(function () {});
+            }
+        })();
     </script>
 </body>
 </html>

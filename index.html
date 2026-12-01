@@ -11,6 +11,7 @@
     <meta property="og:image" content="icon-512.png">
     <meta name="twitter:card" content="summary">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="CapiCafe">
     <title>CapiCafe - Editor de Menú</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -350,9 +351,26 @@
     <script src="tutorial.js"></script>
     <script src="script.js"></script>
     <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register(new URL('sw.js', location.href)).catch(function () {});
-        }
+        (function () {
+            // Limpia cachés de versiones anteriores para evitar hojas de estilo obsoletas.
+            var VERS = 'capicafe-v5';
+            if (window.caches) {
+                caches.keys().then(function (keys) {
+                    return Promise.all(keys.filter(function (k) { return k.indexOf('capicafe-') === 0 && k !== VERS; })
+                        .map(function (k) { return caches.delete(k); }));
+                }).catch(function () {});
+            }
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                    return Promise.all(regs.map(function (r) {
+                        return r.active && r.active.scriptURL && r.active.scriptURL.indexOf('sw.js') === -1
+                            ? r.unregister() : Promise.resolve();
+                    }));
+                }).catch(function () {}).then(function () {
+                    navigator.serviceWorker.register(new URL('sw.js?v=5', location.href)).catch(function () {});
+                });
+            }
+        })();
     </script>
 </body>
 </html>

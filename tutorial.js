@@ -254,11 +254,11 @@
     // ---- PUBLIC ----
     window.startTutorial = startTutorial;
 
-    btnTutorial.addEventListener('click', startTutorial);
-    btnNext.addEventListener('click', nextStep);
-    btnSkip.addEventListener('click', endTutorial);
+    if (btnTutorial) btnTutorial.addEventListener('click', startTutorial);
+    if (btnNext) btnNext.addEventListener('click', nextStep);
+    if (btnSkip) btnSkip.addEventListener('click', endTutorial);
 
-    overlay.addEventListener('click', function(e) {
+    if (overlay) overlay.addEventListener('click', function(e) {
         if (!e.target.closest('.tutorial-card') && !e.target.closest('.tutorial-btn-next') && !e.target.closest('.tutorial-btn-skip')) {
             nextStep();
         }
@@ -306,7 +306,7 @@
         overlay.classList.remove('hidden');
         overlay.classList.add('active');
         renderStep(currentStep, 'forward');
-        btnNext.focus();
+        if (btnNext) btnNext.focus();
     }
 
     function nextStep() {

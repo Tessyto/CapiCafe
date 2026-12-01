@@ -1510,14 +1510,66 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 /* ========== IMPRESIÓN ========== */
 @media print {
     @page { size: A4; margin: 12mm; }
-    .top-bar, .editor-sidebar, .preview-toolbar, .tutorial-overlay, .toast, .share-modal, .validation-modal, .settings-drawer { display: none !important; }
-    .app-container { display: block; height: auto; overflow: visible; }
-    .preview-main { height: auto; overflow: visible; background: white; padding: 0; }
-    .preview-canvas-wrap { padding: 0; background: none; }
-    .menu-canvas {
-        box-shadow: none; border-radius: 0; max-width: none;
-        width: 100%; min-height: 0; padding: 0; background: white !important;
+
+    /* Ocultar TODA la interfaz, incluida la barra del menú digital */
+    .top-bar, .editor-sidebar, .preview-toolbar, .preview-views,
+    .tutorial-overlay, .toast, .share-modal, .validation-modal,
+    .settings-drawer, .public-toolbar, .public-updated {
+        display: none !important;
     }
-    .menu-item { animation: none !important; opacity: 1 !important; transform: none !important; page-break-inside: avoid; }
-    body { background: white; overflow: visible; height: auto; }
+
+    body, body.public-menu {
+        background: #fff !important;
+        background-image: none !important;
+        overflow: visible;
+        height: auto;
+        padding: 0;
+    }
+    .app-container { display: block; height: auto; overflow: visible; }
+    .preview-main, .public-wrap {
+        height: auto; min-height: 0; overflow: visible;
+        background: #fff; padding: 0; margin: 0; max-width: none;
+    }
+    .preview-canvas-wrap { padding: 0; background: none; }
+
+    /* La carta se imprime en blanco y negro, sin sombras ni esquinas */
+    .menu-canvas {
+        box-shadow: none !important;
+        border-radius: 0;
+        max-width: none;
+        width: 100%;
+        min-height: 0;
+        padding: 0;
+        background: #fff !important;
+        color: #111 !important;
+        overflow: visible;
+    }
+    .menu-canvas.fondo-oscuro,
+    .menu-canvas.template-moderno,
+    .menu-canvas.template-minimalista {
+        background: #fff !important;
+        color: #111 !important;
+    }
+    .menu-title, .menu-item-name, .menu-item-price, .menu-subtitle,
+    .preview-section-title span, .menu-item-desc, .menu-item-meta,
+    .item-badge, .empty-state, .public-contact-table {
+        color: #111 !important;
+        border-color: #999 !important;
+        background: transparent !important;
+    }
+    .template-moderno .menu-item,
+    .template-moderno .preview-section-title span {
+        background: #fff !important;
+        color: #111 !important;
+        border-color: #999 !important;
+    }
+    .menu-divider, .preview-section-line { background: #111 !important; }
+    .menu-watermark { display: none !important; }
+
+    .menu-item {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        page-break-inside: avoid;
+    }
 }
