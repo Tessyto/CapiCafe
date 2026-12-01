@@ -1,14 +1,23 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const itemsContainer = document.getElementById('items-container');
     const btnAddSection = document.getElementById('btn-add-section');
-    const btnExportPdf = document.getElementById('btn-export-pdf');
-    const btnSaveMenu = document.getElementById('btn-save-menu');
-    const btnSettings = document.getElementById('btn-settings');
-    const btnToggleView = document.getElementById('btn-toggle-view');
-    const settingsPanel = document.getElementById('settings-panel');
+    const btnSettingsTop = document.getElementById('btn-settings-top');
+    const btnSaveTop = document.getElementById('btn-save-top');
+    const btnExportPdfTop = document.getElementById('btn-export-pdf-top');
+    const btnCompartirTop = document.getElementById('btn-compartir-top');
+    const settingsDrawer = document.getElementById('settings-drawer');
+    const settingsDrawerPanel = document.getElementById('settings-panel');
+    const settingsBackdrop = document.getElementById('settings-backdrop');
+    const btnSettingsClose = document.getElementById('btn-settings-close');
     const previewList = document.getElementById('menu-preview-list');
     const menuCanvas = document.getElementById('menu-canvas');
     const saveStatusEl = document.getElementById('save-status');
+    const previewMain = document.getElementById('preview-main');
+    const viewTogglePreview = document.querySelector('.view-toggle-preview');
+    const viewToggleEdit = document.querySelector('.view-toggle-edit');
+    const btnExportPdf = btnExportPdfTop;
+    const btnSaveMenu = btnSaveTop;
+    const btnSettings = btnSettingsTop;
 
     // Paleta de colores para secciones
     const SECTION_COLORS = [
@@ -1772,17 +1781,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     // EVENTOS
     // ============================================================
 
-    btnSettings.addEventListener('click', () => {
-        const oculto = settingsPanel.classList.toggle('hidden');
-        btnSettings.classList.toggle('active', !oculto);
-        btnSettings.setAttribute('aria-expanded', String(!oculto));
+    function abrirSettings() {
+        settingsDrawerPanel.classList.add('open');
+        settingsBackdrop.classList.add('active');
+        settingsDrawer.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarSettings() {
+        settingsDrawerPanel.classList.remove('open');
+        settingsBackdrop.classList.remove('active');
+        settingsDrawer.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    btnSettings.addEventListener('click', abrirSettings);
+    btnSettingsClose.addEventListener('click', cerrarSettings);
+    settingsBackdrop.addEventListener('click', cerrarSettings);
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && settingsDrawerPanel.classList.contains('open')) cerrarSettings();
     });
 
-    btnToggleView.addEventListener('click', () => {
-        const mostrando = document.body.classList.toggle('show-preview');
-        btnToggleView.textContent = mostrando ? '✎' : '👁';
-        btnToggleView.setAttribute('aria-label', mostrando ? 'Volver al editor' : 'Ver menú');
+    viewToggleEdit.addEventListener('click', () => {
+        previewMain.classList.remove('preview-only');
+        viewTogglePreview.classList.remove('active');
+        viewToggleEdit.classList.add('active');
     });
+
+    viewTogglePreview.addEventListener('click', () => {
+        previewMain.classList.add('preview-only');
+        viewToggleEdit.classList.remove('active');
+        viewTogglePreview.classList.add('active');
+    });
+
+    const editorSidebar = document.getElementById('editor-sidebar');
+    const btnCollapseSidebar = document.getElementById('btn-collapse-sidebar');
+    if (btnCollapseSidebar) {
+        btnCollapseSidebar.addEventListener('click', () => {
+            const col = !editorSidebar.classList.contains('collapsed-sidebar');
+            editorSidebar.classList.toggle('collapsed-sidebar', col);
+            btnCollapseSidebar.textContent = col ? '›' : '‹';
+            if (!col) previewMain.classList.remove('preview-only');
+        });
+    }
 
     document.querySelectorAll('input[name="template"]').forEach(radio => {
         radio.addEventListener('change', () => {
@@ -1854,9 +1896,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.actualizarPreview();
     });
 
-    btnExportPdf.addEventListener('click', exportarPdf);
+    document.getElementById('btn-tutorial-top').addEventListener('click', () => {
+        if (typeof window.startTutorial === 'function') window.startTutorial();
+    });
 
-    btnSaveMenu.addEventListener('click', async () => {
+    btnExportPdfTop.addEventListener('click', exportarPdf);
+    btnCompartirTop.addEventListener('click', () => {
+        const drawerAbierto = settingsDrawerPanel.classList.contains('open');
+        if (drawerAbierto) cerrarSettings();
+        setTimeout(() => {
+            abrirModalCompartir();
+        }, 150);
+    });
+
+    btnSaveTop.addEventListener('click', async () => {
         const ok = await guardarEnStorage();
         mostrarToast(ok ? 'Menú guardado en este dispositivo' : 'Guardado parcial: revisa el estado inferior');
     });

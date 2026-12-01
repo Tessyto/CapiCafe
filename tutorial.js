@@ -69,7 +69,7 @@
             emoji: '⚙️',
             title: 'Personaliza tu menú',
             desc: 'Con el botón <strong>⚙</strong> cambias el título, el eslogan y la plantilla. La vista previa cambia igual que el PDF. También puedes exportar/importar tu menú en JSON.',
-            target: '#btn-settings',
+            target: '#btn-settings-top',
             cardPos: 'bottom-right',
             btnText: 'Siguiente →',
         },
@@ -77,7 +77,7 @@
             emoji: '📄',
             title: 'Exporta tu menú en PDF',
             desc: 'Cuando termines, haz clic en <em>"⬇ PDF"</em> y tu menú se descargará listo para imprimir, con numeración de páginas.',
-            target: '#btn-export-pdf',
+            target: '#btn-export-pdf-top',
             cardPos: 'top-right',
             btnText: 'Siguiente →',
         },
@@ -85,10 +85,10 @@
             emoji: '🔗',
             title: 'Comparte tu carta',
             desc: 'En <strong>⚙ → Enlace / QR</strong> obtienes un enlace público y un QR para imprimir en la mesa. También puedes guardar varios menús en la biblioteca.',
-            target: '#btn-compartir',
+            target: '#btn-compartir-top',
             cardPos: 'bottom-right',
             btnText: '¡Listo! Crear mi menú →',
-            fallbackTarget: '#btn-settings',
+            fallbackTarget: '#btn-settings-top',
         },
     ];
 
@@ -164,7 +164,7 @@
     const progressBar = document.getElementById('tutorial-progress-bar');
     const btnNext   = document.getElementById('tutorial-next');
     const btnSkip   = document.getElementById('tutorial-skip');
-    const btnTutorial = document.getElementById('btn-tutorial');
+    const btnTutorial = document.getElementById('btn-tutorial-top') || document.getElementById('btn-tutorial');
 
     // ---- CANVAS OVERLAY ----
     let canvasHole = null; // { x, y, w, h, r }
@@ -178,26 +178,25 @@
 
     function drawCanvas() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(20, 12, 6, 0.74)';
 
-        if (canvasHole) {
-            const { x, y, w, h, r } = canvasHole;
-            ctx.beginPath();
-            ctx.rect(0, 0, canvas.width, canvas.height);
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.arcTo(x + w, y, x + w, y + r, r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-            ctx.lineTo(x + r, y + h);
-            ctx.arcTo(x, y + h, x, y + h - r, r);
-            ctx.lineTo(x, y + r);
-            ctx.arcTo(x, y, x + r, y, r);
-            ctx.closePath();
-            ctx.fill('evenodd');
-        } else {
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
+        // Sin objetivo (paso de bienvenida): no oscurecer nada, solo mostrar la tarjeta.
+        if (!canvasHole) return;
+
+        ctx.fillStyle = 'rgba(20, 12, 6, 0.55)';
+        const { x, y, w, h, r } = canvasHole;
+        ctx.beginPath();
+        ctx.rect(0, 0, canvas.width, canvas.height);
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.arcTo(x + w, y, x + w, y + r, r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+        ctx.lineTo(x + r, y + h);
+        ctx.arcTo(x, y + h, x, y + h - r, r);
+        ctx.lineTo(x, y + r);
+        ctx.arcTo(x, y, x + r, y, r);
+        ctx.closePath();
+        ctx.fill('evenodd');
     }
 
     // Smooth animated hole transition

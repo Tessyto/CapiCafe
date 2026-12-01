@@ -25,39 +25,95 @@
     <script src="qrcode.min.js"></script>
 </head>
 <body>
+    <!-- TOP BAR -->
+    <header class="top-bar">
+        <div class="top-brand">
+            <div class="top-logo">☕</div>
+            <div class="top-brand-info">
+                <div class="top-brand-name">CapiCafe</div>
+                <div class="top-brand-desc">Editor de menús</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button type="button" id="btn-tutorial-top" class="top-btn top-btn-icon" aria-label="Tutorial interactivo" title="Tutorial">!</button>
+            <button type="button" id="btn-settings-top" class="top-btn top-btn-icon" aria-label="Configuración" title="Configuración">⚙</button>
+            <button type="button" id="btn-save-top" class="top-btn top-btn-save">Guardar</button>
+            <button type="button" id="btn-export-pdf-top" class="top-btn top-btn-pdf">⬇ PDF</button>
+            <button type="button" id="btn-compartir-top" class="top-btn top-btn-share">🔗 Compartir</button>
+        </div>
+    </header>
+
     <div class="app-container">
+        <!-- EDITOR (IZQUIERDA) -->
+        <aside class="editor-sidebar" id="editor-sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Editor</h2>
+                <button type="button" id="btn-collapse-sidebar" class="sidebar-collapse" aria-label="Ocultar editor" title="Ocultar editor">‹</button>
+            </div>
 
-        <!-- PANEL EDITOR -->
-        <section class="editor-panel">
-            <header class="editor-header">
-                <div class="header-top">
-                    <div>
-                        <h1>CapiCafe ☕</h1>
-                        <p>Configurador de Menú</p>
-                    </div>
-                    <div class="header-btns">
-                        <button id="btn-toggle-view" class="btn-icon mobile-only" title="Alternar editor / vista previa" aria-label="Alternar editor y vista previa">👁</button>
-                        <button id="btn-tutorial" class="btn-icon btn-tutorial-trigger" title="Tutorial interactivo" aria-label="Abrir tutorial interactivo">!</button>
-                        <button id="btn-settings" class="btn-icon" title="Configuración del menú" aria-label="Configuración del menú" aria-expanded="false">⚙</button>
-                    </div>
+            <div class="sidebar-scroll">
+                <!-- Acciones rápidas -->
+                <div class="quick-actions">
+                    <button type="button" id="btn-add-section" class="quick-btn quick-btn-add">+ Sección</button>
                 </div>
-            </header>
 
-            <!-- Panel de configuración -->
-            <div id="settings-panel" class="settings-panel hidden">
+                <!-- Secciones / productos -->
+                <div id="items-container" class="items-container" aria-label="Secciones del menú"></div>
+
+                <div class="sidebar-footer-spacer"></div>
+            </div>
+        </aside>
+
+        <!-- PREVIEW (DERECHA) -->
+        <main class="preview-main" id="preview-main">
+            <div class="preview-toolbar">
+                <div id="save-status" class="save-status" aria-live="polite">● Listo para editar</div>
+            <div class="preview-status" id="preview-status">Sin cambios</div>
+                <div class="preview-views">
+                    <button type="button" class="view-toggle view-toggle-preview active" aria-label="Vista previa" title="Vista previa">👁</button>
+                    <button type="button" class="view-toggle view-toggle-edit" aria-label="Editor" title="Volver al editor">✎</button>
+                </div>
+            </div>
+
+            <div class="preview-canvas-wrap">
+                <div class="menu-canvas template-clasico" id="menu-canvas">
+                    <div class="menu-header">
+                        <div class="menu-logo logo-centro" id="menu-logo"><img id="menu-logo-img" src="" alt="Logo del local"></div>
+                        <h2 class="menu-title" id="preview-title">Nuestro Menú</h2>
+                        <p class="menu-subtitle" id="preview-subtitle"></p>
+                        <div class="menu-divider"></div>
+                    </div>
+                    <div id="menu-preview-list" class="menu-list" aria-live="polite">
+                        <div class="empty-state">Agrega secciones y productos para previsualizar el menú.</div>
+                    </div>
+                    <div class="menu-watermark" id="menu-watermark" aria-hidden="true"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- PANEL DE AJUSTES (DESLIZANTE) -->
+    <div class="settings-drawer" id="settings-drawer">
+        <div class="settings-drawer-backdrop" id="settings-backdrop"></div>
+        <div class="settings-drawer-panel" id="settings-panel">
+            <div class="settings-drawer-header">
+                <h3>Configuración</h3>
+                <button type="button" id="btn-settings-close" class="settings-close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="settings-scroll">
                 <div class="settings-group">
                     <label for="input-menu-title">Título del menú</label>
-                    <input type="text" id="input-menu-title" maxlength="80" value="Nuestro Menú" placeholder="Ej. Carta de CapiCafe" oninput="actualizarTitulo()">
+                    <input type="text" id="input-menu-title" maxlength="80" value="Nuestro Menú" placeholder="Ej. Carta de CapiCafe">
                 </div>
                 <div class="settings-group">
                     <label for="input-menu-subtitle">Subtítulo / eslogan</label>
-                    <input type="text" id="input-menu-subtitle" maxlength="120" value="" placeholder="Ej. Hecho con amor desde 2024" oninput="actualizarTitulo()">
+                    <input type="text" id="input-menu-subtitle" maxlength="120" value="" placeholder="Ej. Hecho con amor desde 2024">
                 </div>
 
                 <div class="settings-group">
                     <label for="input-moneda">Moneda</label>
                     <div class="currency-row">
-                        <select id="input-moneda" aria-label="Moneda">
+                        <select id="input-moneda">
                             <option value="USD">USD — dólar</option>
                             <option value="EUR">EUR — euro</option>
                             <option value="GBP">GBP — libra</option>
@@ -68,8 +124,8 @@
                             <option value="PEN">PEN — sol peruano</option>
                             <option value="custom">Otra / personalizada</option>
                         </select>
-                        <input type="text" id="input-simbolo" maxlength="4" value="$" placeholder="$" aria-label="Símbolo de moneda">
-                        <select id="input-posicion-simbolo" aria-label="Posición del símbolo">
+                        <input type="text" id="input-simbolo" maxlength="4" value="$">
+                        <select id="input-posicion-simbolo">
                             <option value="antes">Antes</option>
                             <option value="despues">Después</option>
                         </select>
@@ -77,16 +133,16 @@
                 </div>
 
                 <div class="settings-group">
-                    <label>Idioma de la interfaz</label>
-                    <select id="input-idioma" aria-label="Idioma de la interfaz">
+                    <label for="input-idioma">Idioma de la interfaz</label>
+                    <select id="input-idioma">
                         <option value="es">Español</option>
                         <option value="en">English</option>
                     </select>
                 </div>
 
                 <div class="settings-group">
-                    <label>Tipografía</label>
-                    <select id="input-fuente" aria-label="Tipografía del menú">
+                    <label for="input-fuente">Tipografía</label>
+                    <select id="input-fuente">
                         <option value="elegante">Elegante — Playfair Display</option>
                         <option value="clasica">Clásica — Georgia</option>
                         <option value="moderna">Moderna — Montserrat</option>
@@ -100,26 +156,26 @@
                     <label>Colores</label>
                     <div class="color-row">
                         <label class="color-field">Fondo
-                            <input type="color" id="input-color-fondo" value="#ffffff" aria-label="Color de fondo">
+                            <input type="color" id="input-color-fondo" value="#ffffff">
                         </label>
                         <label class="color-field">Acento
-                            <input type="color" id="input-color-acento" value="#b07d54" aria-label="Color de acento">
+                            <input type="color" id="input-color-acento" value="#b07d54">
                         </label>
                         <button type="button" id="btn-colores-default" class="btn-tool">Restablecer</button>
                     </div>
-                    <div class="color-presets" aria-label="Paletas rápidas">
-                        <button type="button" class="color-preset" data-fondo="#ffffff" data-acento="#b07d54" style="background:#fff;border-color:#b07d54" title="Marfil"></button>
-                        <button type="button" class="color-preset" data-fondo="#fdf6ec" data-acento="#a9632f" style="background:#fdf6ec;border-color:#a9632f" title="Crema"></button>
-                        <button type="button" class="color-preset" data-fondo="#1a1a2e" data-acento="#d4a574" style="background:#1a1a2e;border-color:#d4a574" title="Noche"></button>
-                        <button type="button" class="color-preset" data-fondo="#0f3327" data-acento="#e2c275" style="background:#0f3327;border-color:#e2c275" title="Verde oscuro"></button>
-                        <button type="button" class="color-preset" data-fondo="#eef3f8" data-acento="#3d6a9a" style="background:#eef3f8;border-color:#3d6a9a" title="Azul claro"></button>
-                        <button type="button" class="color-preset" data-fondo="#2b1d14" data-acento="#f0c987" style="background:#2b1d14;border-color:#f0c987" title="Café oscuro"></button>
+                    <div class="color-presets">
+                        <button type="button" class="color-preset" data-fondo="#ffffff" data-acento="#b07d54" title="Marfil"></button>
+                        <button type="button" class="color-preset" data-fondo="#fdf6ec" data-acento="#a9632f" title="Crema"></button>
+                        <button type="button" class="color-preset" data-fondo="#1a1a2e" data-acento="#d4a574" title="Noche"></button>
+                        <button type="button" class="color-preset" data-fondo="#0f3327" data-acento="#e2c275" title="Verde oscuro"></button>
+                        <button type="button" class="color-preset" data-fondo="#eef3f8" data-acento="#3d6a9a" title="Azul claro"></button>
+                        <button type="button" class="color-preset" data-fondo="#2b1d14" data-acento="#f0c987" title="Café oscuro"></button>
                     </div>
                 </div>
 
                 <div class="settings-group">
                     <label>Estilos guardados</label>
-                    <select id="input-preset" aria-label="Estilos guardados">
+                    <select id="input-preset">
                         <option value="">Personalizado</option>
                     </select>
                     <div class="data-tools">
@@ -139,10 +195,10 @@
                     <img id="logo-preview" class="logo-preview" alt="Vista previa del logo" hidden>
                     <div class="logo-options">
                         <label>Tamaño
-                            <input type="range" id="input-logo-size" min="40" max="180" value="80" aria-label="Tamaño del logo">
+                            <input type="range" id="input-logo-size" min="40" max="180" value="80">
                         </label>
                         <label>Posición
-                            <select id="input-logo-pos" aria-label="Posición del logo">
+                            <select id="input-logo-pos">
                                 <option value="centro">Centro</option>
                                 <option value="izquierda">Izquierda</option>
                                 <option value="derecha">Derecha</option>
@@ -153,21 +209,21 @@
 
                 <div class="settings-group">
                     <label>Marca de agua</label>
-                    <input type="text" id="input-watermark" maxlength="60" placeholder="Ej. CapiCafe · Hecho con amor" aria-label="Texto de la marca de agua">
+                    <input type="text" id="input-watermark" maxlength="60" placeholder="Ej. CapiCafe · Hecho con amor">
                     <label class="range-label">Opacidad <span id="watermark-value">12%</span>
-                        <input type="range" id="input-watermark-opacity" min="3" max="40" value="12" aria-label="Opacidad de la marca de agua">
+                        <input type="range" id="input-watermark-opacity" min="3" max="40" value="12">
                     </label>
                 </div>
 
                 <div class="settings-group">
                     <label>Datos del local</label>
-                    <input type="text" id="negocio-nombre" maxlength="80" placeholder="Nombre del local" aria-label="Nombre del local">
-                    <input type="text" id="negocio-direccion" maxlength="140" placeholder="Dirección" aria-label="Dirección">
-                    <input type="text" id="negocio-telefono" maxlength="40" placeholder="Teléfono" aria-label="Teléfono">
-                    <input type="text" id="negocio-whatsapp" maxlength="40" placeholder="WhatsApp (ej. +34612345678)" aria-label="WhatsApp">
-                    <input type="text" id="negocio-instagram" maxlength="60" placeholder="Instagram (usuario)" aria-label="Instagram">
-                    <input type="text" id="negocio-horario" maxlength="120" placeholder="Horario (ej. Lun–Dom 8:00–20:00)" aria-label="Horario">
-                    <input type="text" id="negocio-web" maxlength="160" placeholder="Sitio web" aria-label="Sitio web">
+                    <input type="text" id="negocio-nombre" maxlength="80" placeholder="Nombre del local">
+                    <input type="text" id="negocio-direccion" maxlength="140" placeholder="Dirección">
+                    <input type="text" id="negocio-telefono" maxlength="40" placeholder="Teléfono">
+                    <input type="text" id="negocio-whatsapp" maxlength="40" placeholder="WhatsApp">
+                    <input type="text" id="negocio-instagram" maxlength="60" placeholder="Instagram (usuario)">
+                    <input type="text" id="negocio-horario" maxlength="120" placeholder="Horario">
+                    <input type="text" id="negocio-web" maxlength="160" placeholder="Sitio web">
                     <label class="check-label"><input type="checkbox" id="negocio-qr" checked> Incluir QR de contacto</label>
                 </div>
 
@@ -219,44 +275,17 @@
                     <button type="button" id="btn-repetir-tutorial" class="btn-tool">▶ Repetir tutorial</button>
                 </div>
             </div>
-
-            <div id="items-container" class="items-container" aria-label="Secciones del menú"></div>
-
-            <div class="editor-actions">
-                <div id="save-status" class="save-status" aria-live="polite">● Listo para editar</div>
-                <div class="actions-row">
-                    <button id="btn-add-section" class="btn primary-btn">+ Sección</button>
-                    <button id="btn-export-pdf" class="btn pdf-btn">⬇ PDF</button>
-                    <button id="btn-save-menu" class="btn secondary-btn">Guardar</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- PANEL PREVIEW -->
-        <section class="preview-panel" id="preview-panel">
-            <div class="menu-canvas template-clasico" id="menu-canvas">
-                <div class="menu-header">
-                    <div class="menu-logo logo-centro" id="menu-logo"><img id="menu-logo-img" src="" alt="Logo del local"></div>
-                    <h2 class="menu-title" id="preview-title">Nuestro Menú</h2>
-                    <p class="menu-subtitle" id="preview-subtitle"></p>
-                    <div class="menu-divider"></div>
-                </div>
-                <div id="menu-preview-list" class="menu-list" aria-live="polite">
-                    <div class="empty-state">Agrega secciones y productos para previsualizar el menú.</div>
-                </div>
-                <div class="menu-watermark" id="menu-watermark" aria-hidden="true"></div>
-            </div>
-        </section>
+        </div>
     </div>
 
-    <!-- TOAST / NOTIFICACIONES -->
+    <!-- TOAST -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite">
         <span id="toast-msg"></span>
         <button id="toast-action" class="toast-action hidden" type="button"></button>
-        <button id="toast-close" class="toast-close" type="button" aria-label="Cerrar notificación">✕</button>
+        <button id="toast-close" class="toast-close" type="button" aria-label="Cerrar">✕</button>
     </div>
 
-    <!-- ========== TUTORIAL OVERLAY ========== -->
+    <!-- TUTORIAL -->
     <div id="tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-label="Tutorial interactivo de CapiCafe">
         <canvas id="tutorial-canvas" aria-hidden="true"></canvas>
         <div class="tutorial-spotlight" id="tutorial-spotlight" aria-hidden="true"></div>
@@ -266,9 +295,7 @@
                 <div class="tutorial-emoji" id="tutorial-emoji">☕</div>
                 <h3 class="tutorial-title" id="tutorial-title">Bienvenido a CapiCafe</h3>
                 <p class="tutorial-desc" id="tutorial-desc">Tu editor de menús artesanales. En unos pasos rápidos aprenderás todo lo que necesitas.</p>
-                <div class="tutorial-progress">
-                    <div class="tutorial-progress-bar" id="tutorial-progress-bar"></div>
-                </div>
+                <div class="tutorial-progress"><div class="tutorial-progress-bar" id="tutorial-progress-bar"></div></div>
                 <div class="tutorial-actions">
                     <button class="tutorial-btn-skip" id="tutorial-skip" type="button">Saltar tutorial</button>
                     <button class="tutorial-btn-next" id="tutorial-next" type="button">Empezar →</button>
@@ -278,7 +305,7 @@
         <div class="tutorial-arrow" id="tutorial-arrow" aria-hidden="true"></div>
     </div>
 
-    <!-- VALIDACIÓN ANTES DE EXPORTAR -->
+    <!-- VALIDACIÓN -->
     <div id="validation-modal" class="share-modal hidden" role="dialog" aria-modal="true" aria-label="Revisar menú">
         <div class="share-modal-inner">
             <button type="button" id="validation-close" class="share-close" aria-label="Cerrar">✕</button>
@@ -293,11 +320,11 @@
     </div>
 
     <!-- COMPARTIR / QR -->
-    <div id="share-modal" class="share-modal hidden" role="dialog" aria-modal="true" aria-label="Compartir menú">
+    <div id="share-modal" class="share-modal hidden" role="dialog" aria-label="Compartir menú">
         <div class="share-modal-inner">
             <button type="button" id="share-close" class="share-close" aria-label="Cerrar">✕</button>
             <h3>Comparte tu menú</h3>
-            <p>Este enlace abre una vista pública de la carta. Funciona en GitHub Pages sin servidor.</p>
+            <p>Este enlace abre una vista pública de la carta.</p>
             <label class="share-label">Tipo de enlace
                 <select id="share-tipo">
                     <option value="cloud">Permanente — se actualiza al editar (recomendado)</option>
@@ -306,10 +333,10 @@
                 </select>
             </label>
             <div class="share-url-row">
-                <input type="text" id="share-url" readonly aria-label="Enlace del menú">
+                <input type="text" id="share-url" readonly>
                 <button type="button" id="share-copy" class="btn-tool">Copiar</button>
             </div>
-            <div id="share-qr" class="share-qr" aria-label="Código QR del menú"></div>
+            <div id="share-qr" class="share-qr"></div>
             <p id="share-note" class="share-note"></p>
             <div class="share-actions">
                 <button type="button" id="share-open" class="btn-tool">Abrir menú digital</button>

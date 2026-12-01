@@ -1,5 +1,5 @@
 // CapiCafe service worker — cache de la aplicación para uso offline.
-const CACHE = 'capicafe-v3';
+const CACHE = 'capicafe-v4';
 
 const ASSETS = [
     './',

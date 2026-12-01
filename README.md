@@ -4,7 +4,11 @@
 
 # CapiCafe ☕
 
-Creador de menús personalizados. Edita secciones y productos con vista previa en vivo, compártelos por enlace o QR y expórtalos a PDF con tres plantillas profesionales. Pensado para funcionar en GitHub Pages, con firebase como backend.
+Creador de menús personalizados. Edita secciones y productos con vista previa en vivo, compártelos por enlace o QR y expórtalos a PDF con tres plantillas profesionales. Pensado para funcionar en GitHub Pages, con Firebase como backend para el QR permanente.
+
+## Interfaz
+
+Diseño moderno y responsivo: **barra superior** con las acciones principales (tutorial, ajustes, guardar, PDF y compartir), **sidebar de editor** a la izquierda (colapsable con `‹`) y **vista previa** a la derecha. El panel de configuración se abre como un **drawer deslizante** desde la derecha con ⚙. En móvil se alterna entre editor y vista previa con los botones 👁 / ✎.
 
 ## Cómo usarlo
 
@@ -30,7 +34,7 @@ https://tessyto.github.io/CapiCafe/
 - **Tres plantillas** (Clásico, Moderno, Minimal) aplicadas tanto al PDF como a la vista previa.
 - **Panel de diseño**: 6 tipografías, color de fondo y acento con paletas rápidas, logo del local (tamaño/posición) y marca de agua con opacidad. El estilo del menú **no afecta** a la interfaz del editor.
 - **PDF**: fondo completo en todas las páginas, numeración, evita cortar productos y contraste automático con fondos oscuros.
-- **Enlace compartible**: comprime el menú en el hash (`#m=...`) con `lz-string`; no necesita servidor. Botón "🔗 Enlace / QR".
+- **Enlace compartible**: tres modos en **🔗 Enlace / QR**: **Permanente** (recomendado, se actualiza solo al editar gracias a Firebase), **Estable** (requiere subir `menu-data.json`) y **Copia** (comprime el menú en el hash con `lz-string`). Todos generan un QR descargable.
 - **Menú digital + QR**: `menu.html` muestra una carta pública, responsivo e imprimible. El editor genera su URL y un QR descargable.
 - **Biblioteca de menús**: guarda varios menús con nombre en IndexedDB, cárgalos o elimínalos desde ⚙.
 - **Persistencia automática** en IndexedDB (incluye imágenes) con espejo en `localStorage`.
@@ -57,7 +61,7 @@ https://tessyto.github.io/CapiCafe/
 3. La URL será `https://TU-USUARIO.github.io/TU-REPO/`. El menú digital queda en `.../menu.html`.
 4. Si usas dominio propio, crea un archivo `CNAME` con el dominio (por ejemplo `menu.tudominio.com`) y apunta el DNS según la documentación de GitHub.
 5. Edita `sitemap.xml` y reemplaza `USUARIO` y `REPO` por tus valores.
-6. Para actualizar la carta: en el editor pulsa **📤 Publicar (JSON)** y sube el `menu-data.json` descargado al repo. Usa la opción **Estable** en 🔗 Enlace/QR para generar el QR definitivo.
+6. Para actualizar la carta usa el modo **Permanente** (se sincroniza con Firebase automáticamente al editar). Si prefieres no usar Firebase, pulsa **📤 Publicar (JSON)**, sube el `menu-data.json` descargado y usa la opción **Estable** en 🔗 Enlace/QR. Para publicar el menú de otra persona configura `firestore.rules` en tu proyecto de Firebase.
 
 Todo usa rutas relativas, así que funciona tanto en la raíz como en una subcarpeta (`/TU-REPO/`). El service worker se registra con `new URL('sw.js', location.href)` para respetar esa subcarpeta.
 
@@ -69,6 +73,9 @@ menu.html / menu.js      → carta pública generada desde el enlace
 style.css                → diseño, plantillas, responsive, impresión y PWA
 script.js                → editor, persistencia, biblioteca, compartir/QR y PDF
 tutorial.js              → motor del tutorial
+firebase-config.js       → credenciales del proyecto Firebase
+cloud.js                 → conexión Firestore (QR permanente)
+firestore.rules          → reglas de seguridad de Firestore
 sw.js                    → cache offline
 manifest.webmanifest     → datos de instalación
 favicon.svg, icon-*.png  → iconos
@@ -83,4 +90,4 @@ qrcode.min.js            → generación de QR (vendorizado)
 - El contenido introducido se escapa antes de renderizarse en el DOM y en el PDF.
 - Las imágenes por URL requieren CORS del servidor para aparecer en el PDF.
 - El enlace compartido incluye imágenes por URL, pero **no** las subidas desde archivo; para esas usa Exportar JSON. El logo se incluye si es pequeño.
-- "Guardar" guarda en el navegador; no hay almacenamiento server-side.
+- "Guardar" guarda el borrador en el navegador. El QR **Permanente** usa Firebase (Firestore + sesión anónima) para sincronizar la carta entre dispositivos; los modos Estable y Copia son 100 % estáticos.
