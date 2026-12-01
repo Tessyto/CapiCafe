@@ -17,7 +17,6 @@
     <p>Esta página no existe en CapiCafe.</p>
     <a id="volver" href="./">Volver al editor</a>
     <script>
-        // En GitHub Pages (proyecto) la raíz es https://usuario.github.io/nombre-repo/
         var partes = location.pathname.split('/').filter(Boolean);
         document.getElementById('volver').href = partes.length ? '/' + partes[0] + '/' : '/';
     </script>
